@@ -8,32 +8,43 @@
 ### Table of contents
 
 - [What is this repo about?](#what-is-this-repo-about)
+- [Quick start](#quick-start)
 - [The problem](#the-problem)
 - [The solution](#the-solution)
 - [Steps](#steps)
-    - [1. Install the tools](#1-install-the-tools)
-    - [2. Set your TurboML credentials](#2-set-your-turboml-credentials)
-    - [3. Create a feature pipeline](#3-create-a-feature-pipeline)
-    - [4. Define and deploy a Machine Learning model](#4-define-and-deploy-a-machine-learning-model)
-    - [5. Generate live predictions](#5-generate-live-predictions)
-    - [6. Model monitoring](#6-model-monitoring)
-    - [7. Model comparison](#7-model-comparison)
-- [Now it is your turn](#now-it-is-your-turn)
-- [Wanna learn more Real World ML/MLOps?](#wanna-learn-more-real-world-mlmlops)
+- [Smoke tests](#smoke-tests)
+- [Further reading](#further-reading)
 
 ## What is this repo about?
 
-In this repository you will find an end-2-end example of a real time ML system to predict credit card fraud, built on top of the **[TurboML platform](https://turboml.com/)**.
+An end-2-end example of a real-time ML system that predicts credit card fraud, built on the
+**[TurboML platform](https://turboml.com/)**. You will ingest streaming transactions, compute
+real-time features, deploy an incrementally-trained model and monitor it.
 
-Feel free to adjust it to your own use case
+Adapt it to crypto price prediction, click-through-rate prediction, anomaly detection, or any problem
+where models must adapt quickly to changing patterns.
 
-* crypto price prediction
-* click-through rate prediction
-* anomaly detection, or
-* whatever problem that needs ML models to quickly adapt to changing patterns
+| | |
+|---|---|
+| **Audience** | Python developers / data & MLOps engineers; no prior streaming knowledge needed |
+| **Time** | ~1-2 hours |
+| **You need** | Docker + VS Code (or Python 3.10-3.12), and a TurboML workspace URL + API key |
+| **Guides** | [USAGE.md](./USAGE.md) (step-by-step, troubleshooting, exercises) - [RESOURCES.md](./RESOURCES.md) (further training) |
 
-Let's dive in!
+> **Heads-up:** all code talks to a hosted TurboML backend, so you need your own credentials. Check
+> availability and pricing at [turboml.com](https://turboml.com/) before you start.
 
+## Quick start
+
+```bash
+git clone https://github.com/KPREDDIE/end-2-end-real-time-ml && cd end-2-end-real-time-ml
+cp .env.example .env          # then edit .env with your TurboML URL + API key
+make install                  # pinned deps + TurboML SDK (not needed inside the devcontainer)
+make smoke                    # offline sanity check, no credentials needed
+make all                      # feature pipeline -> model -> live data
+```
+
+Run `make help` to list every target.
 
 ## The problem
 
@@ -97,74 +108,19 @@ So you go from idea to production at light speed.
 
 ## Steps
 
-### 1. Install the tools
+Full instructions, expected output and troubleshooting are in **[USAGE.md](./USAGE.md)**. In short:
 
-These are the tools you will need to follow the hands-on example:
+1. **Install the tools** - [Docker](https://docs.docker.com/desktop/), [VS Code](https://code.visualstudio.com/) with the [Dev Containers extension](https://code.visualstudio.com/docs/remote/containers) (or a local Python virtualenv).
+2. **Open the dev environment** - the repo ships a [devcontainer](./.devcontainer/devcontainer.json) based on the official TurboML SDK image, so the SDK comes pre-installed. In VS Code run `Dev Containers: Reopen in Container`.
 
-- [Docker](https://docs.docker.com/desktop/) to spin up Docker containers on your machine
-- [VSCode](https://code.visualstudio.com/) to open the repository, or any other IDE that supports devcontainers.
-- [Dev Containers extension](https://code.visualstudio.com/docs/remote/containers) to open the repository in a devcontainer
+   ![reopen in container](./media/reopen_in_container.png)
 
+   Verify with `uname -a`; you should see a Linux kernel line (the container is just another Docker container, visible in Docker Desktop).
+3. **Set your TurboML credentials** - `cp .env.example .env` and fill in `TURBOML_BACKEND_URL` and `TURBOML_API_KEY`.
 
-### 2. Set up the development environment
+   ![credentials](./media/credentials.png)
 
-This repository comes with a pre-configured [devcontainer](./devcontainer/devcontainer.json) that you can use to get started.
-
-This is a Linux container based on an official Docker image built by the TurboML team, that comes with the TurboML Python SDK pre-installed. So you can start coding right away.
-
-> **Why use a devcontainer?**
->
-> Devcontainers are a powerful way to create a reproducible development environment. They allow
-> - easy cross-platform development, and
-> - are a great way to onboard new developers.
-
-To open the repository inside this dev devcontainer, you:
-
-- ```git clone this repository```
-- Reopen the repository in VSCode with the Dev Containers extension, either by
-  - running the command palette (Ctrl+Shift+P) and selecting `Dev Containers: Reopen in Container`
-  
-  - or by clicking on the `Dev Container` tab in the bottom left of the VSCode window and selecting `Reopen in Container`
-    ![reopen in container](./media/reopen_in_container.png)
-
-It will take a few minutes to download the Docker image and start the container. Once everything is ready, open a new terminal
-window and double-check you are in a devcontainer by running
-
-```bash
-$ uname -a
-```
-and you should see something like this:
-
-```bash
-Linux 1821e9cf7662 6.10.14-linuxkit #1 SMP Fri Nov 29 17:22:03 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
-```
-
-The devcontainer is just another Docker container running on your machine, so you can interact with it as you would do with any other Docker container. In particular, if you open Docker Desktop, you should see the devcontainer running.
-
-Here is mine:
-
-
-### 2. Set your TurboML credentials
-
-Copy the `.env.example` file into a new `.env` file
-
-```bash
-cp .env.example .env
-```
-
-and replace the placeholder with your own credentials.
-
-```.env
-TURBOML_BACKEND_URL="YOUR_BACKEND_URL_GOES_HERE"
-TURBOML_API_KEY="YOUR_API_KEY_GOES_HERE"
-```
-
-To get these credentials, sign up for free at [TurboML](https://turboml.com/)
-and you will get a workspace with a backend URL and an API key.
-
-![credentials](./media/credentials.png)
-
-### 3. Create a feature pipeline
+### 4. Create a feature pipeline
 
 This is the first pipeline you need to build a real time ML system.
 
@@ -179,8 +135,8 @@ This is what the `create_datasets` function does.
 ```python
 # setup_feature_pipeline.py
 transactions, labels = create_datasets(
-    transactions_dataset_name=config.transactions_dataset_name,
-    labels_dataset_name=config.labels_dataset_name,
+    transactions_dataset_name=cfg.transactions_dataset_name,
+    labels_dataset_name=cfg.labels_dataset_name,
     n_samples=100,
 )
 ```
@@ -203,7 +159,7 @@ After running this command, you should see 2 feature groups in your dashboard:
 ![feature groups](./media/feature_groups.png)
 
 
-### 4. Define and deploy a Machine Learning model
+### 5. Define and deploy a Machine Learning model
 
 Fraud patterns are not static, but evolve over time. Fraudsters are always coming up with new ways to defraud credit card companies, so your ML system needs to adapt
 to these changes, to keep up with the latest fraud trends.
@@ -237,7 +193,7 @@ After running this command, you should see the model deployed in your dashboard:
 ![model deployed](./media/model.png)
 
 
-### 5. Generate live predictions
+### 6. Generate live predictions
 
 Let's put our model to work. Let's start generating live data of transactions and labels, and see how the model performs.
 
@@ -255,35 +211,49 @@ make live-data
 > 
 > ![connectors](./media/connectors.png)
 
-### 6. Model monitoring
+### 7. Model monitoring
 
 After running the previous command, you can check the model performance on the dashboard:
 
 ![model performance](./media/model_outputs.png)
 
 
-### 7. Model comparison
+### 8. Model comparison
 
 Typically, you will want to compare the performance of different models, to see which one performs better.
 
 You can easily do this by:
 
-- Updating the model_name in the `config.py` file -> e.g. `model_name = "fraud_detection_model_2"`
-- Running the `setup_model.py` script again
+- Setting a new name, e.g. `MODEL_NAME=fraud_detection_model_2` in your `.env` (or editing the default in `config.py`)
+- Running `make model` again
 - Comparing the performance of the new model with the old one on the TurboML dashboard.
 
 
+## Smoke tests
+
+Three smoke tests (`tests/test_smoke.py`) tell you quickly whether your setup works:
+
+| # | Command | Needs credentials? | Checks |
+|---|---|---|---|
+| 1 | `make smoke` | no | config loads; all scripts import (needs the SDK for the import part) |
+| 2 | `make smoke` | no | the live-stream simulator batches correctly and does not mutate its input |
+| 3 | `make smoke-live` | **yes** | feature pipeline and model deployment succeed against your workspace |
+
 ## Now it is your turn
 
-Sign up for free at [TurboML](https://turboml.com/) and build your own end-2-end real time ML system.
+Get a [TurboML](https://turboml.com/) workspace and build your own end-2-end real time ML system.
 
-- You can build on top of this example, for example, trying to improve the accuracy of the system with furter feature engineering and model tunning.
+- You can build on top of this example, for example, trying to improve the accuracy of the system with further feature engineering and model tuning.
 
 or
 
 - You can build your own end-2-end real time ML system, by plugging in your own real time data source.
 
 BOOM!
+
+## Further reading
+
+See [RESOURCES.md](./RESOURCES.md) for TurboML docs, online-learning, MLOps and streaming material.
 
 ## Wanna learn more Real World ML/MLOps?
 Subscribe for free to my newsletter to get notified when I publish new articles and courses:

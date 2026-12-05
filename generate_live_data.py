@@ -47,7 +47,7 @@ def push_transactions_and_labels_to_online_datasets(
     - PostgreSQL database
     - Google Cloud Pub/Sub
     using so-called connectors (aka pull-based ingestion)
-    https://docs.turboml.com/intro/#pull-based-ingestion
+    https://docs.turboml.com/quickstart/ (pull-based ingestion = connectors)
 
     Args:
         transactions_dataset_name (str): Name of the transactions dataset in TurboML platform
