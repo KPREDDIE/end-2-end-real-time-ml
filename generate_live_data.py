@@ -1,26 +1,17 @@
-import os
-from typing import Optional
 import time
 import json
 
 from tqdm import tqdm
 import pandas as pd
-import turboml as tb
-from turboml.common.api import api
 from loguru import logger
 
-from config import config
-
-# Establish connection to TurboML platform
-tb.init(
-    backend_url=config.turboml_backend_url,
-    api_key=config.turboml_api_key,
-)
+from config import get_config
+from tb_client import init_turboml
 
 def simulate_live_stream(
     df: pd.DataFrame,
     batch_size: int,
-    sleep_sec: int,
+    sleep_sec: float,
     from_timestamp_sec: int,
 ):
     """
@@ -30,7 +21,8 @@ def simulate_live_stream(
     total_length = len(df)
     for start_idx in range(0, total_length, batch_size):
         end_idx = min(start_idx + batch_size, total_length)
-        batch = df.iloc[start_idx:end_idx]
+        # .copy() avoids pandas' SettingWithCopyWarning when we shift the timestamp below
+        batch = df.iloc[start_idx:end_idx].copy()
 
         if 'timestamp' in batch.columns:
             # Shift the `timestamp` of the batch
@@ -44,7 +36,7 @@ def push_transactions_and_labels_to_online_datasets(
     transactions_dataset_name: str,
     labels_dataset_name: str,
     batch_size: int,
-    every_n_seconds: int,
+    every_n_seconds: float,
 ):
     """
     Pushes transactions and labels into TurboML online datasets, by sampling historical
@@ -61,8 +53,10 @@ def push_transactions_and_labels_to_online_datasets(
         transactions_dataset_name (str): Name of the transactions dataset in TurboML platform
         labels_dataset_name (str): Name of the labels dataset in TurboML platform
         batch_size (int): Number of transactions to push in each batch
-        every_n_seconds (int): Number of seconds to wait between consecutive batches
+        every_n_seconds (float): Number of seconds to wait between consecutive batches
     """    
+    import turboml as tb
+
     # Load the fraud detection datasets
     logger.info('Load fraud detection datasets into pandas')
     transactions_df = tb.datasets.FraudDetectionDatasetFeatures().df
@@ -97,14 +91,21 @@ def upload_df_to_online_dataset(dataset_id: str, df: pd.DataFrame):
     This is a synchronous operation, meaning that the function will block until the
     data is pushed to the online dataset.
     """
+    from turboml.common.api import api  # internal SDK API; may move between SDK versions
+
     row_list = json.loads(df.to_json(orient="records"))
     api.post(f"dataset/{dataset_id}/upload", json=row_list)
     
-if __name__ == '__main__':
-    from config import config
+def main() -> None:
+    init_turboml()
+    cfg = get_config()
     push_transactions_and_labels_to_online_datasets(
-        transactions_dataset_name=config.transactions_dataset_name,
-        labels_dataset_name=config.labels_dataset_name,
+        transactions_dataset_name=cfg.transactions_dataset_name,
+        labels_dataset_name=cfg.labels_dataset_name,
         batch_size=100,
         every_n_seconds=0.1,
     )
+
+
+if __name__ == "__main__":
+    main()

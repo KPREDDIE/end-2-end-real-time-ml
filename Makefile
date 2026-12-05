@@ -1,17 +1,32 @@
-feature-pipeline:
-	python setup_feature_pipeline.py
+.DEFAULT_GOAL := help
+PYTHON ?= python
 
-model:
-	python setup_model.py
+help:  ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-20s %s\n",$$1,$$2}'
 
-live-data:
-	python generate_live_data.py
+install:  ## Install pinned deps + the TurboML SDK
+	$(PYTHON) -m pip install -r requirements.txt
+	$(PYTHON) -m turboml_installer
 
-all: feature-pipeline model live-data
+feature-pipeline:  ## Step 3: create datasets + feature definitions
+	$(PYTHON) setup_feature_pipeline.py
 
-check-turbo-ml-installation:
-	@echo "Checking import turboml_installer works"
-	python -c "import turboml_installer"
+model:  ## Step 4: deploy the model
+	$(PYTHON) setup_model.py
 
-	@echo "Checking import turboml works"
-	python -c "import turboml"
+live-data:  ## Step 5: stream simulated live transactions
+	$(PYTHON) generate_live_data.py
+
+all: feature-pipeline model live-data  ## Run steps 3-5
+
+check-turbo-ml-installation:  ## Verify the SDK imports
+	$(PYTHON) -c "import turboml_installer; print('turboml_installer OK')"
+	$(PYTHON) -c "import turboml; print('turboml OK')"
+
+smoke:  ## Offline smoke tests (no credentials needed)
+	$(PYTHON) -m pytest -q -m "not live"
+
+smoke-live:  ## Live smoke test (needs real credentials in .env)
+	$(PYTHON) -m pytest -q -m live
+
+.PHONY: help install feature-pipeline model live-data all check-turbo-ml-installation smoke smoke-live
