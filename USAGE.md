@@ -1,7 +1,7 @@
 # Student usage guide
 
 ## 0. Prerequisites
-- Docker Desktop (running) and VS Code with the *Dev Containers* extension **or** Python 3.10-3.12 with `venv`
+- Docker Desktop (running) and VS Code with the *Dev Containers* extension **or** Python 3.11 with `venv` (offline tests only)
 - A TurboML workspace: backend URL + API key (from your TurboML dashboard)
 - ~2 GB free disk for the devcontainer image (`--platform=linux/amd64`; on Apple Silicon it runs under emulation, so it is slower)
 
@@ -12,11 +12,14 @@
 2. Command palette -> **Dev Containers: Reopen in Container**. First start downloads the image (minutes).
 3. In the container terminal: `make check-turbo-ml-installation` should print `turboml OK`.
 
-### B. Local virtualenv
+### B. Local virtualenv (no TurboML SDK)
+The TurboML SDK (`turboml-sdk` on PyPI, Python 3.11 only) needs conda/pixi native libraries, so a plain pip venv
+cannot run `make feature-pipeline` / `model` / `live-data`. Use it for the offline smoke tests and editing only.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-make install        # pinned requirements + TurboML SDK installer
-make check-turbo-ml-installation
+make install        # pinned core deps + pytest
+make smoke          # works without the SDK; import tests skip
+
 ```
 
 ## 2. Configure credentials
@@ -53,7 +56,8 @@ skips (with a warning) if the model name already exists. To deploy another model
 | Symptom | Likely cause / fix |
 |---|---|
 | `ValidationError ... turboml_backend_url Field required` | `.env` missing or not in the directory you run `make` from |
-| `ModuleNotFoundError: turboml` | SDK not installed: use the devcontainer, or run `make install` |
+| `ModuleNotFoundError: turboml` | SDK not installed: use the devcontainer (a pip venv cannot run it) |
+| `make docker-smoke` cannot reach PyPI | add `--network host` / proxy settings to the docker command |
 | 401/403 from the backend | wrong or expired API key / URL; copy it again from the dashboard |
 | `Model ... already exists` warning | expected on re-run; set a new `MODEL_NAME` |
 | Devcontainer will not start on Apple Silicon | enable Rosetta/emulation in Docker Desktop; first start is slow |

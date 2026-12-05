@@ -1,14 +1,18 @@
 [project]
 name = "turboml-demo"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "End-to-end real-time ML course: credit card fraud detection on TurboML"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.12"
 dependencies = [
-    "fastparquet>=2024.11.0",
-    "jupyter>=1.1.1",
+    "pandas>=2.2.3,<3",
+    "pydantic-settings>=2.7.1,<3",
+    "requests>=2.32.3,<3",
+    "tqdm>=4.67.1,<5",
     "loguru>=0.7.3",
-    "pandas>=2.2.3",
-    "requests>=2.32.3",
-    "turboml-installer>=0.0.5",
+    "fastparquet>=2024.11.0",
 ]
+
+[project.optional-dependencies]
+sdk = ["turboml-sdk==0.1.6", "duckdb<1.2"]
+dev = ["pytest>=8,<9"]

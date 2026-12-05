@@ -15,7 +15,8 @@
 
 	// Use 'postCreateCommand' to run commands after the container is created.
 	// "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh",
-	"postCreateCommand": "cat requirements.txt | xargs -n 1 pixi add",
+	// The image already ships turboml-sdk 0.1.6 (Python 3.11). Add the extras it lacks.
+	"postCreateCommand": "pixi add loguru fastparquet pytest",
 
 	// Configure tool-specific properties.
 	"customizations": {

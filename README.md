@@ -28,7 +28,7 @@ where models must adapt quickly to changing patterns.
 |---|---|
 | **Audience** | Python developers / data & MLOps engineers; no prior streaming knowledge needed |
 | **Time** | ~1-2 hours |
-| **You need** | Docker + VS Code (or Python 3.10-3.12), and a TurboML workspace URL + API key |
+| **You need** | Docker + VS Code (Python 3.11 inside the devcontainer), and a TurboML workspace URL + API key (the offline smoke tests need neither) |
 | **Guides** | [USAGE.md](./USAGE.md) (step-by-step, troubleshooting, exercises) - [RESOURCES.md](./RESOURCES.md) (further training) |
 
 > **Heads-up:** all code talks to a hosted TurboML backend, so you need your own credentials. Check
@@ -39,7 +39,7 @@ where models must adapt quickly to changing patterns.
 ```bash
 git clone https://github.com/KPREDDIE/end-2-end-real-time-ml && cd end-2-end-real-time-ml
 cp .env.example .env          # then edit .env with your TurboML URL + API key
-make install                  # pinned deps + TurboML SDK (not needed inside the devcontainer)
+make install                  # pinned core deps (not needed inside the devcontainer; it ships the TurboML SDK)
 make smoke                    # offline sanity check, no credentials needed
 make all                      # feature pipeline -> model -> live data
 ```
